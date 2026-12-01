@@ -1,72 +1,96 @@
 import Item from '../models/Item.js';
 
-// get all items
-export const getItems = async (req, res) => {
-    try {
-        const items = await Item.find();
-        res.status(200).json(items);
-    } catch (error) {
-        res.status(500).json({ message: error.message });
+const allowedFields = [
+    'itemName',
+    'description',
+    'category',
+    'location',
+    'date',
+    'type',
+    'status',
+    'contact'
+];
+
+const sanitizeItem = (body) => {
+    const cleanData = {};
+
+    for (const field of allowedFields) {
+        if (Object.hasOwn(body, field)) {
+            if (typeof body[field] !== 'string' &&
+                field !== 'date') {
+                throw new Error(`Invalid value for ${field}`);
+            }
+
+            if (typeof body[field] === 'string') {
+                cleanData[field] = body[field].trim();
+            } else {
+                cleanData[field] = body[field];
+            }
+        }
     }
+
+    return cleanData;
 };
 
-// add item
+// CREATE
 export const addItem = async (req, res) => {
-    try {
-        const item = await Item.create(req.body);
-        res.status(201).json(item);
-    } catch (error) {
-        res.status(400).json({ message: error.message });
-    }
+    const cleanData = sanitizeItem(req.body);
+
+    const item = await Item.create(cleanData);
+
+    res.status(201).json(item);
 };
 
-// get item by id
+// READ ALL
+export const getItems = async (req, res) => {
+    const items = await Item.find().sort({ createdAt: -1 });
+
+    res.status(200).json(items);
+};
+
+// READ BY ID
 export const getItemById = async (req, res) => {
-    try {
-        const item = await Item.findById(req.params.id);
+    const item = await Item.findById(req.params.id);
 
-        if (!item) {
-            return res.status(404).json({ message: "Item not found" });
-        }
-
-        res.status(200).json(item);
-    } catch (error) {
-        res.status(400).json({ message: error.message });
-    }
-};
-
-// update item by id
-export const updateItemById = async (req, res) => {
-    try {
-        const item = await Item.findByIdAndUpdate(
-            req.params.id,
-            req.body,
-            { new: true, runValidators: true }
-        );
-
-        if (!item) {
-            return res.status(404).json({ message: "Item not found" });
-        }
-
-        res.status(200).json(item);
-    } catch (error) {
-        res.status(400).json({ message: error.message });
-    }
-};
-
-// delete item by id
-export const deleteItemById = async (req, res) => {
-    try {
-        const item = await Item.findByIdAndDelete(req.params.id);
-
-        if (!item) {
-            return res.status(404).json({ message: "Item not found" });
-        }
-
-        res.status(200).json({
-            message: "Item deleted successfully"
+    if (!item) {
+        return res.status(404).json({
+            message: 'Item not found'
         });
-    } catch (error) {
-        res.status(400).json({ message: error.message });
     }
+
+    res.status(200).json(item);
+};
+
+// UPDATE
+export const updateItem = async (req, res) => {
+    const cleanData = sanitizeItem(req.body);
+
+    const item = await Item.findByIdAndUpdate(
+        req.params.id,
+        { $set: cleanData },
+        { new: true, runValidators: true }
+    );
+
+    if (!item) {
+        return res.status(404).json({
+            message: 'Item not found'
+        });
+    }
+
+    res.status(200).json(item);
+};
+
+// DELETE
+export const deleteItem = async (req, res) => {
+    const item = await Item.findByIdAndDelete(req.params.id);
+
+    if (!item) {
+        return res.status(404).json({
+            message: 'Item not found'
+        });
+    }
+
+    res.status(200).json({
+        message: 'Item deleted successfully'
+    });
 };

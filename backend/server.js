@@ -1,38 +1,39 @@
-import express from "express";
-import mongoose from "mongoose";
-import helmet from "helmet";
-import dotenv from "dotenv";
+import dns from 'dns';
+import express from 'express';
+import mongoose from 'mongoose';
+import dotenv from 'dotenv';
+import cors from 'cors';
+import helmet from 'helmet';
 
-import userRoutes from "./routes/userRoutes.js";
-import itemRoutes from "./routes/itemRoutes.js";
-import errorMiddleware from "./middleware/errorMiddleware.js";
+import itemRoutes from './routes/itemRoutes.js';
 
 dotenv.config();
-
+dns.setServers(['8.8.8.8', '8.8.4.4']);
 const app = express();
 
+app.use(cors());
 app.use(helmet());
 app.use(express.json());
 
-app.use("/api/users", userRoutes);
-app.use("/api/items", itemRoutes);
+app.use('/api/items', itemRoutes);
 
-app.use((req, res) => {
-    res.status(404).json({
-        message: "Route not found"
+app.use((err, req, res, next) => {
+    console.error(err.message);
+    res.status(err.status || 500).json({
+        message: err.message || 'Internal Server Error'
     });
 });
 
-app.use(errorMiddleware);
+const PORT = process.env.PORT || 5000;
 
 mongoose.connect(process.env.MONGO_URI)
     .then(() => {
-        console.log("MongoDB Connected Successfully");
+        console.log('MongoDB Connected Successfully');
 
-        app.listen(5000, () => {
-            console.log("Server running on port 5000");
+        app.listen(PORT, () => {
+            console.log(`Server running on port ${PORT}`);
         });
     })
     .catch((error) => {
-        console.log("Database Error:", error.message);
+        console.log('Database connection failed:', error.message);
     });

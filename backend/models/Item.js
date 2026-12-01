@@ -1,15 +1,17 @@
-import mongoose from "mongoose";
+import mongoose from 'mongoose';
 
 const itemSchema = new mongoose.Schema({
     itemName: {
         type: String,
         required: true,
-        trim: true
+        trim: true,
+        maxlength: 100
     },
     description: {
         type: String,
         required: true,
-        trim: true
+        trim: true,
+        maxlength: 500
     },
     category: {
         type: String,
@@ -27,25 +29,20 @@ const itemSchema = new mongoose.Schema({
     },
     type: {
         type: String,
-        enum: ["Lost", "Found"],
+        enum: ['Lost', 'Found'],
         required: true
     },
     status: {
         type: String,
-        enum: ["Pending", "Claimed", "Returned"],
-        default: "Pending"
+        enum: ['Pending', 'Claimed', 'Returned'],
+        default: 'Pending'
     },
     contact: {
         type: String,
-        required: true
-    },
-    user: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "User",
-        required: true
+        required: true,
+        trim: true,
+        maxlength: 100
     }
-});
+}, { timestamps: true });
 
-const Item = mongoose.model("Item", itemSchema);
-
-export default Item;
+export default mongoose.model('Item', itemSchema);

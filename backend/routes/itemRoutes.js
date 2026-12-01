@@ -1,19 +1,23 @@
-import express from "express";
+import express from 'express';
 
 import {
-    getItems,
     addItem,
+    getItems,
     getItemById,
-    updateItemById,
-    deleteItemById
-} from "../controllers/itemController.js";
+    updateItem,
+    deleteItem
+} from '../controllers/itemController.js';
 
 const router = express.Router();
 
-router.get("/", getItems);
-router.post("/", addItem);
-router.get("/:id", getItemById);
-router.put("/:id", updateItemById);
-router.delete("/:id", deleteItemById);
+router.post('/', addItem);
+
+router.get('/', getItems);
+
+router.get('/:id', getItemById);
+
+router.put('/:id', updateItem);
+
+router.delete('/:id', deleteItem);
 
 export default router;
