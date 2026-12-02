@@ -1,3 +1,4 @@
+
 import mongoose from 'mongoose';
 
 const itemSchema = new mongoose.Schema({
@@ -42,7 +43,15 @@ const itemSchema = new mongoose.Schema({
         required: true,
         trim: true,
         maxlength: 100
-    }
+    },
+    imageUrl: {
+        type: String,
+        default: ""
+    },
+    imagePublicId:{
+    type:String,
+    default:""
+ }
 }, { timestamps: true });
 
 export default mongoose.model('Item', itemSchema);
