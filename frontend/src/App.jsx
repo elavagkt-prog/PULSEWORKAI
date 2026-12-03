@@ -11,7 +11,8 @@ import ReportItem from './pages/ReportItem'
 import LostItems from './pages/LostItems'
 import FoundItems from './pages/FoundItems'
 import MyReports from './pages/MyReports'
-
+import Register from './pages/Register'
+import Login from './pages/Login'
 const App = () => {
   return (
     <BrowserRouter>
@@ -28,6 +29,8 @@ const App = () => {
             <Route path="/found" element={<FoundItems />} />
             <Route path="/reports" element={<MyReports />} />
             <Route path="/items" element={<Items />} />
+             <Route path="/register"element={<Register/>}/>
+           <Route path="/login"element={<Login/>}/>
           </Routes>
         </div>
       </div>
